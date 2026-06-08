@@ -82,12 +82,12 @@ const TUFE_DATA = {
 };
 
 // Enflasyon TÜFE (yıllık dönemler için)
-const INFLATION_ANNUAL = {
+let INFLATION_ANNUAL = {
   2003: 18.4, 2004: 9.3, 2005: 7.7, 2006: 9.7, 2007: 8.4,
   2008: 10.1, 2009: 6.5, 2010: 6.4, 2011: 10.5, 2012: 6.2,
   2013: 7.4, 2014: 8.2, 2015: 8.8, 2016: 8.5, 2017: 11.9,
   2018: 20.3, 2019: 11.8, 2020: 14.6, 2021: 19.6, 2022: 72.3,
-  2023: 64.8, 2024: 44.4, 2025: 32.1
+  2023: 64.8, 2024: 44.4, 2025: 32.1, 2026: 32.0
 };
 
 // Yasal süreler
@@ -470,8 +470,17 @@ function resetKira() {
 
 function buildEnflasyonYears() {
   const years = Object.keys(INFLATION_ANNUAL).map(Number).sort((a,b) => a-b);
+  if (years.length === 0) return;
+
+  const sel1 = document.getElementById('enf-yil1');
+  const sel2 = document.getElementById('enf-yil2');
+
+  const val1 = sel1 ? sel1.value : null;
+  const val2 = sel2 ? sel2.value : null;
+
   ['enf-yil1', 'enf-yil2'].forEach(id => {
     const sel = document.getElementById(id);
+    if (!sel) return;
     sel.innerHTML = '';
     years.forEach(y => {
       const opt = document.createElement('option');
@@ -479,8 +488,53 @@ function buildEnflasyonYears() {
       sel.appendChild(opt);
     });
   });
-  document.getElementById('enf-yil1').value = years[0];
-  document.getElementById('enf-yil2').value = years[years.length - 1];
+
+  if (sel1 && val1 && years.includes(Number(val1))) {
+    sel1.value = val1;
+  } else if (sel1) {
+    sel1.value = years[0];
+  }
+
+  if (sel2 && val2 && years.includes(Number(val2))) {
+    sel2.value = val2;
+  } else if (sel2) {
+    sel2.value = years[years.length - 1];
+  }
+}
+
+async function fetchInflationData() {
+  const CONFIG_URL = 'https://raw.githubusercontent.com/MertAtis/legal-config/main/tufe.json';
+  const CACHE_KEY = 'hesaplayici_tufe_annual';
+
+  // 1. Önce localStorage'da varsa yükle
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && parsed.yillik) {
+        INFLATION_ANNUAL = parsed.yillik;
+        buildEnflasyonYears();
+      }
+    }
+  } catch (e) {
+    console.warn('LocalStorage okunamadı:', e);
+  }
+
+  // 2. Sunucudan en güncel halini çekmeye çalış
+  try {
+    const res = await fetch(CONFIG_URL);
+    if (!res.ok) throw new Error(`HTTP Hata: ${res.status}`);
+    const data = await res.json();
+    if (data && data.yillik) {
+      INFLATION_ANNUAL = data.yillik;
+      // localStorage güncelle
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      // Seçimleri yenile
+      buildEnflasyonYears();
+    }
+  } catch (err) {
+    console.error('Uzak TÜFE verileri çekilemedi, yerel önbellek/varsayılan kullanılacak:', err);
+  }
 }
 
 function calcEnflasyon() {
@@ -669,6 +723,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Enflasyon
   buildEnflasyonYears();
+  fetchInflationData();
 
   // Faiz type selector
   document.querySelectorAll('.seg-btn').forEach(btn => {
