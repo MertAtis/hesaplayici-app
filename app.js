@@ -83,11 +83,11 @@ const TUFE_DATA = {
 
 // Enflasyon TÜFE (yıllık dönemler için)
 let INFLATION_ANNUAL = {
-  2003: 18.4, 2004: 9.3, 2005: 7.7, 2006: 9.7, 2007: 8.4,
-  2008: 10.1, 2009: 6.5, 2010: 6.4, 2011: 10.5, 2012: 6.2,
-  2013: 7.4, 2014: 8.2, 2015: 8.8, 2016: 8.5, 2017: 11.9,
-  2018: 20.3, 2019: 11.8, 2020: 14.6, 2021: 19.6, 2022: 72.3,
-  2023: 64.8, 2024: 44.4, 2025: 32.1, 2026: 32.0
+  2003: 18.45, 2004: 9.32, 2005: 7.72, 2006: 9.65, 2007: 8.39,
+  2008: 10.06, 2009: 6.53, 2010: 6.40, 2011: 10.45, 2012: 6.16,
+  2013: 7.40, 2014: 8.17, 2015: 8.81, 2016: 8.53, 2017: 11.92,
+  2018: 20.30, 2019: 11.84, 2020: 14.60, 2021: 36.08, 2022: 64.27,
+  2023: 64.77, 2024: 44.38, 2025: 30.89, 2026: 32.00
 };
 
 // Yasal süreler
@@ -576,7 +576,7 @@ function calcEnflasyon() {
       </div>
       <div class="result-divider"></div>
       <div class="result-footer">
-        <span class="result-note">TÜİK TÜFE yıllık değişim oranları baz alınmıştır. Yaklaşık değer.</span>
+        <span class="result-note">TÜİK Aralık ayı yıllık TÜFE değişim oranlarına göre hesaplanmıştır.</span>
         <button class="btn-reset" onclick="resetEnflasyon()">Temizle</button>
       </div>
     </div>`;
