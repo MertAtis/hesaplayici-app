@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Hesaplayıcı - Mert</title>
+  <meta name="description" content="Kira artış, faiz, yüzde, enflasyon ve tebligat son gün hesaplama aracı. Hukuki süre hesaplayıcı.">
+  <meta name="theme-color" content="#080B1A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Animated ambient background -->
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+
+    <!-- Header -->
+    <header class="app-header">
+      <h1>Hesaplayıcı</h1>
+      <p class="subtitle">Kira &bull; Faiz &bull; Yüzde &bull; Enflasyon &bull; Tebligat</p>
+    </header>
+
+    <!-- Main 4 tabs -->
+    <nav class="tab-nav">
+      <button class="tab-btn" data-tab="kira">Kira</button>
+      <button class="tab-btn" data-tab="yuzde">Yüzde</button>
+      <button class="tab-btn" data-tab="faiz">Faiz</button>
+      <button class="tab-btn" data-tab="enflasyon">Enflasyon</button>
+    </nav>
+
+    <!-- Tebligat wide button -->
+    <button class="tebligat-btn" data-tab="tebligat">
+      📅&nbsp; Tebligat Son Gün Hesaplama
+    </button>
+
+    <!-- ==================== KİRA ==================== -->
+    <div id="tab-kira" class="tab-content">
+      <div class="glass-card">
+        <div class="module-header">
+          <span class="module-icon">🏠</span>
+          <div class="module-title">Kira Artış Hesaplama</div>
+          <div class="module-desc">Güncel TÜFE oranlarına göre yeni kira bedelinizi hesaplayın.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Mevcut Aylık Kira (TL)</label>
+          <input id="kira-tutar" class="glass-input" type="number" placeholder="Örn: 15000" inputmode="decimal">
+        </div>
+
+        <div class="form-group">
+          <label>Artış Dönemi (TÜFE Ayı)</label>
+          <select id="kira-donem" class="glass-select"></select>
+        </div>
+
+        <button class="btn-primary" onclick="calcKira()">⚡ Hesapla</button>
+      </div>
+
+      <div id="kira-result"></div>
+    </div>
+
+    <!-- ==================== YÜZDE ==================== -->
+    <div id="tab-yuzde" class="tab-content">
+      <div class="glass-card">
+        <div class="module-header">
+          <span class="module-icon">%</span>
+          <div class="module-title">Yüzde Hesaplama</div>
+          <div class="module-desc">Girilen bir sayının dilediğiniz yüzde oranını anında hesaplayın.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Sayı</label>
+          <input id="yuzde-sayi" class="glass-input" type="number" placeholder="Örn: 5000" inputmode="decimal">
+        </div>
+
+        <div class="form-group">
+          <label>Yüzde Oranı (%)</label>
+          <input id="yuzde-oran" class="glass-input" type="number" placeholder="Örn: 18" inputmode="decimal">
+        </div>
+
+        <button class="btn-primary" onclick="calcYuzde()">⚡ Hesapla</button>
+      </div>
+
+      <div id="yuzde-result"></div>
+    </div>
+
+    <!-- ==================== FAİZ ==================== -->
+    <div id="tab-faiz" class="tab-content">
+      <div class="glass-card">
+        <div class="module-header">
+          <span class="module-icon">📈</span>
+          <div class="module-title">Faiz Hesaplama</div>
+          <div class="module-desc">Yasal faiz ve avans faizini dönemsel oranlarla hesaplayın.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Faiz Türü</label>
+          <div class="segmented">
+            <button class="seg-btn active" data-type="0">Yasal Faiz</button>
+            <button class="seg-btn" data-type="1">Avans Faizi (Senet)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Ana Para (TL)</label>
+          <input id="faiz-anapara" class="glass-input" type="number" placeholder="Örn: 100000" inputmode="decimal">
+        </div>
+
+        <div class="form-group">
+          <label>Başlangıç Tarihi</label>
+          <input id="faiz-baslangic" class="glass-input" type="date">
+        </div>
+
+        <div class="form-group">
+          <label>Bitiş Tarihi</label>
+          <input id="faiz-bitis" class="glass-input" type="date">
+        </div>
+
+        <button class="btn-primary" onclick="calcFaiz()">⚡ Faiz Hesapla</button>
+      </div>
+
+      <div id="faiz-result"></div>
+    </div>
+
+    <!-- ==================== ENFLASYON ==================== -->
+    <div id="tab-enflasyon" class="tab-content">
+      <div class="glass-card">
+        <div class="module-header">
+          <span class="module-icon">📊</span>
+          <div class="module-title">Enflasyon Hesaplama</div>
+          <div class="module-desc">Geçmiş TÜFE verilerini kullanarak alım gücü kaybını analiz edin.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Tutar (TL)</label>
+          <input id="enf-tutar" class="glass-input" type="number" placeholder="Örn: 10000" inputmode="decimal">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group">
+            <label>Başlangıç Yılı</label>
+            <select id="enf-yil1" class="glass-select"></select>
+          </div>
+          <div class="form-group">
+            <label>Bitiş Yılı</label>
+            <select id="enf-yil2" class="glass-select"></select>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="calcEnflasyon()">⚡ Hesapla</button>
+      </div>
+
+      <div id="enf-result"></div>
+    </div>
+
+    <!-- ==================== TEBLİGAT ==================== -->
+    <div id="tab-tebligat" class="tab-content">
+      <div class="glass-card">
+        <div class="module-header">
+          <span class="module-icon">📅</span>
+          <div class="module-title">Tebligat Son Gün Hesaplama</div>
+          <div class="module-desc">Yasal itiraz ve cevap sürelerini adli tatil & tatil hesabıyla otomatik hesaplayın.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Tebligat Tarihi</label>
+          <div class="date-row">
+            <select id="teb-gun"  class="glass-select"></select>
+            <select id="teb-ay"   class="glass-select"></select>
+            <select id="teb-yil"  class="glass-select"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Hangi Kurumdan Geldi</label>
+          <select id="teb-institution" class="glass-select">
+            <option value="savcilik">Savcılık</option>
+            <option value="mahkeme">Mahkeme</option>
+            <option value="icra">İcra Dairesi</option>
+            <option value="trafik">Trafik Cezası-Emniyet</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Evrak / İşlem Türü</label>
+          <select id="teb-process" class="glass-select"></select>
+        </div>
+
+        <!-- Adli tatil info box -->
+        <div id="teb-adli-box" class="info-box">
+          <span class="info-icon">ℹ️</span>
+          <span class="info-text">Adli tatil uzaması otomatik hesaplanır.</span>
+        </div>
+
+        <button class="btn-primary" onclick="calcTebligat()">⚡ Son Günü Hesapla</button>
+      </div>
+
+      <div id="teb-result"></div>
+    </div>
+
+  </div><!-- /app-container -->
+
+  <script src="app.js"></script>
+</body>
+</html>
